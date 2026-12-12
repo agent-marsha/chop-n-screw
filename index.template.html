@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Chop &amp; Screw: turn any MP3 into a Houston-style chopped and screwed remix, in your browser.">
+<title>Chop &amp; Screw</title>
+<!--INLINE:src/styles.css-->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead col">
+  <p class="eyebrow">Houston, TX · slowed &amp; throwed</p>
+  <h1 class="wordmark"><span>Chop <em>&amp;</em></span> <span>Screw</span></h1>
+  <p class="tribute">For DJ Screw (Robert Earl Davis Jr.), who slowed Houston down and taught the rest of us to listen at that speed.</p>
+  <hr class="rule">
+</header>
+
+<main id="main" class="col">
+
+  <section id="landing" class="landing" aria-labelledby="landing-h">
+    <h2 id="landing-h" class="sr-only">Get started</h2>
+    <ol class="steps">
+      <li><span><b>Drop a track.</b> An MP3 or any audio file. It never leaves your browser.</span></li>
+      <li><span><b>Set the screw.</b> Slow it down, choose how hard to chop, add bass.</span></li>
+      <li><span><b>Take it home.</b> Compare with the original, then download WAV or MP3.</span></li>
+    </ol>
+    <label class="drop" id="drop">
+      <input type="file" id="file" class="sr-only" accept=".mp3,audio/*">
+      <strong>Drop an MP3 here</strong>
+      <span>or choose a file</span>
+    </label>
+    <div class="landing-actions">
+      <button type="button" class="btn" id="demo">Skip — use a demo beat</button>
+      <p class="fine">Processing is local. Nothing is uploaded.</p>
+    </div>
+    <p class="err" id="loadErr" role="alert" hidden></p>
+  </section>
+
+  <section id="studio" class="studio" hidden aria-label="Studio">
+    <div class="trackbar">
+      <div>
+        <p class="k">Now screwing</p>
+        <p class="track-name" id="trackName"></p>
+        <p class="meta" id="trackMeta"></p>
+      </div>
+      <label class="btn" for="file2">Load another<input type="file" id="file2" class="sr-only" accept=".mp3,audio/*"></label>
+    </div>
+
+    <div class="studio-grid">
+      <div class="controls">
+        <section class="card">
+          <div class="row-head"><label for="screw">Screw</label><output id="screwOut" for="screw"></output></div>
+          <input type="range" id="screw" min="0.5" max="1" step="0.01" value="0.78">
+          <p class="hint">Starts at the rate that lands this track near 74 BPM, the middle of the 70–78 BPM band measured on a real 1997 DJ Screw tape (≈0.78×). Varispeed: pitch drops with tempo, no pitch correction. Move it and your value sticks.</p>
+        </section>
+
+        <section class="card">
+          <div class="row-head"><span class="lbl">Tempo grid</span><output id="bpmOut">—</output></div>
+          <label class="field" for="bpm">Track BPM override
+            <input type="number" id="bpm" inputmode="decimal" min="30" max="250" step="0.1" placeholder="auto">
+          </label>
+          <p class="hint" id="bpmHint">Chops land on an eighth-note grid of the screwed tempo.</p>
+          <div class="row-head sub"><label for="gridOff">Grid offset</label><output id="gridOffOut" for="gridOff">0 beat</output></div>
+          <input type="range" id="gridOff" min="-0.5" max="0.5" step="0.01" value="0">
+          <p class="hint">Nudge the grid onto the kicks by ear. The ticks on the Original waveform move with it; letting go re-renders.</p>
+        </section>
+
+        <section class="card">
+          <div class="row-head"><label for="chop">Chop intensity</label><output id="chopOut" for="chop"></output></div>
+          <input type="range" id="chop" min="0" max="100" step="1" value="55">
+          <fieldset>
+            <legend class="sr-only">Chop events</legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" id="t-repeat" checked> Repeat <kbd>R</kbd></label>
+              <label class="chip"><input type="checkbox" id="t-cut" checked> Cut <kbd>C</kbd></label>
+              <label class="chip"><input type="checkbox" id="t-backspin" checked> Backspin <kbd>B</kbd></label>
+              <label class="chip"><input type="checkbox" id="t-juggle" checked> Juggle <kbd>J</kbd></label>
+              <label class="chip"><input type="checkbox" id="t-stutter" checked> Stutter <kbd>S</kbd></label>
+            </div>
+          </fieldset>
+          <p class="hint">Each 4–8 bar phrase gets one chop pattern on its strong beats, then repeats it. Builds up from a clean first bar.</p>
+        </section>
+
+        <section class="card">
+          <div class="row-head"><label for="bass">Bass</label><output id="bassOut" for="bass"></output></div>
+          <input type="range" id="bass" min="0" max="12" step="1" value="4">
+          <p class="hint">Low-shelf boost at 110 Hz. Screw tapes ride heavy.</p>
+        </section>
+
+        <section class="card">
+          <label class="switch" for="texture"><span class="lbl">Tape texture</span><input type="checkbox" id="texture"></label>
+          <p class="hint">Vinyl crackle plus gentle wow and flutter.</p>
+        </section>
+
+        <section class="card">
+          <label class="row-head" for="seed"><span class="lbl">Seed</span><span class="out">same seed, same mix</span></label>
+          <div class="seed-row">
+            <input type="text" id="seed" value="713" spellcheck="false" autocomplete="off" maxlength="64">
+            <button type="button" class="btn" id="reseed">New variation</button>
+          </div>
+        </section>
+
+        <div class="render-row">
+          <button type="button" class="btn primary block" id="render">Screw it</button>
+          <p id="status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="waves">
+        <section class="card wave-card" aria-labelledby="h-orig">
+          <div class="wave-head">
+            <button type="button" class="btn icon-btn" id="playOrig" aria-label="Play original" aria-pressed="false">
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+              <svg class="i-stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5h9v9h-9z"/></svg>
+            </button>
+            <div><h2 id="h-orig">Original</h2><p class="meta" id="timeOrig">0:00</p></div>
+          </div>
+          <canvas id="cvOrig" aria-label="Original waveform. Click to play from a point."></canvas>
+        </section>
+
+        <section class="card wave-card" id="resultCard" aria-labelledby="h-res">
+          <div class="wave-head">
+            <button type="button" class="btn icon-btn" id="playRes" aria-label="Play chopped and screwed result" aria-pressed="false" disabled>
+              <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+              <svg class="i-stop" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5h9v9h-9z"/></svg>
+            </button>
+            <div><h2 id="h-res">Chopped &amp; screwed</h2><p class="meta"><span id="timeRes">—</span> <span id="resMeta"></span></p></div>
+          </div>
+          <canvas id="cvRes" aria-label="Result waveform with chop markers. Click to play from a point."></canvas>
+          <p class="legend"><span><b>R</b>repeat</span><span><b>C</b>cut</span><span><b>B</b>backspin</span><span><b>J</b>juggle</span><span><b>S</b>stutter</span></p>
+          <div class="exports">
+            <button type="button" class="btn" id="wav" disabled>Download WAV</button>
+            <span id="mp3Wrap"><button type="button" class="btn" id="mp3" disabled>Download MP3</button></span>
+          </div>
+          <p class="hint" id="mp3Note" hidden>MP3 encoder unavailable — WAV still works.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="col">
+  <p>Runs entirely in your browser with the Web Audio API. Respect the source: screw what you have the right to.</p>
+</footer>
+
+<!--INLINE:src/engine.js-->
+<!--INLINE:src/app.js-->
+</body>
+</html>

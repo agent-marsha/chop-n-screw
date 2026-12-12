@@ -1,0 +1,14 @@
+# logs / scratch
+*.log
+*.png
+*.wav
+*.mp3
+*.tmp
+.DS_Store
+
+# tooling
+node_modules/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
